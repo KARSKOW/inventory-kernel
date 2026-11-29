@@ -19,7 +19,6 @@ signal _is_entered_trigger(event: InputEvent, tar_kernel)
 @export var map_choosing_color: Color
 		
 @export var item_db: ItemDB
-@export var item_package: PackedScene
 
 @export_group("Cell setting")
 @export var cell_size: int = 64:
@@ -39,15 +38,20 @@ var cells_non_occupy_list = {}
 
 var get_cursor_item: GridItemExample
 
-
+var item_package: PackedScene
 
 
 func _ready() -> void:
 	child_entered_tree.connect(_on_item_entered_tree)
 	child_exiting_tree.connect(_on_item_exited_tree)
 	gui_input.connect(_on_trigger_is_inventory)
-
-
+	
+	var get_package_path := String(ProjectSettings.get_setting("inventory-kernel/item_example", ""))
+	if not get_package_path.is_empty():
+		item_package = load(get_package_path) as PackedScene
+	
+	if item_package == null:
+		breakpoint
 
 func _draw() -> void:
 	if cell_texture:
@@ -209,21 +213,21 @@ func scan_can_place_cells(item_size: Vector2i):
 
 
 
-func set_cells_occupy(start_vec: Vector2i, item_size: Vector2i, set_occupy: Variant) -> void:
+func set_cells_occupy(top_left_vec: Vector2i, item_size: Vector2i, set_occupy: Variant) -> void:
 	if cells_occupy_data.is_empty():
 		_create_cells_data()
 	
-	if not is_cells_in_bounds(start_vec, item_size):
+	if not is_cells_in_bounds(top_left_vec, item_size):
 		return
 
 	for y in range(item_size.y):
 		for x in range(item_size.x):
-			cells_occupy_data[start_vec.y + y][start_vec.x + x] = set_occupy
+			cells_occupy_data[top_left_vec.y + y][top_left_vec.x + x] = set_occupy
 	
 	if set_occupy != null:
-		_remove_target_cells(start_vec)
+		_remove_target_cells(top_left_vec)
 	else:
-		_add_target_cells(start_vec)
+		_add_target_cells(top_left_vec)
 
 
 func get_cells_occupy_map() -> Array:

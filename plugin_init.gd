@@ -9,15 +9,23 @@ const set_plugin_settings := {
 		"type": TYPE_INT,
 		"hint": PROPERTY_HINT_ENUM,
 		"hint_string": "Drag,Take",
+
 	},
-	# 用 int 枚举保存鼠标键，枚举索引与 MOUSE_BUTTON_* 的值一一对应（None=0, Left=1, Right=2, Middle=3）。
-	# 相比保存整个 InputEvent 对象，默认值合法、不会出现 button_index=0 或类型转换错误。
-	"inventory-kernel/mouse_grab_button": {
-		"value": MOUSE_BUTTON_LEFT,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_ENUM,
-		"hint_string": "None,Left,Right,Middle",
+	# 项目设置中只保存场景路径，避免把 PackedScene/Resource 写入 project.godot。
+	# Godot 解析 project.godot 时场景加载器尚未注册，保存资源对象会导致整个项目无法启动。
+	"inventory-kernel/describes_example": {
+		"value": "",
+		"type": TYPE_STRING,
+		"hint": PROPERTY_HINT_FILE,
+		"hint_string": "*.tscn"
 	},
+	
+	"inventory-kernel/item_example": {
+		"value": "",
+		"type": TYPE_STRING,
+		"hint": PROPERTY_HINT_FILE,
+		"hint_string": "*.tscn"
+	}
 }
 
 var set_plugin_input = [
@@ -45,11 +53,8 @@ func _enter_tree() -> void:
 	
 	EditorInterface.get_editor_main_screen().add_child(driver_theme)
 
-	
-	for input_setting in set_plugin_settings:
-		if not ProjectSettings.has_setting(input_setting):
-			ProjectSettings.set_setting(input_setting, input_event_example)
-			
+	# 默认值统一由 _init_settings() 按各设置的 value 写入。
+	# 不要在这里给所有设置写输入事件字典，否则字符串/整数类型会被污染。
 
 	InputMap.load_from_project_settings()
 	_init_settings()
@@ -89,6 +94,10 @@ func _init_settings() -> void:
 		# 不覆盖用户已经保存过的值
 		if not ProjectSettings.has_setting(key):
 			ProjectSettings.set_setting(key, data["value"])
+		
+		# 注册“重置”按钮恢复到的默认值。
+		# 不调用时 initial 为 null，点重置会把自定义设置整个删除。
+		ProjectSettings.set_initial_value(key, data["value"])
 		
 		ProjectSettings.add_property_info({
 			"name": key,

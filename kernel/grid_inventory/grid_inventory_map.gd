@@ -60,15 +60,17 @@ func clear_all_items(use_free: bool = true):
 	_create_cells_data()
 	_create_cells_empty_list()
 
-func clear_item(item: GridItemExample):
-	_tar_clean_item_occupy(item)
-	item.queue_free()
-	
-func clear_item_from_cursor(set_occupy: bool = true) -> void:
-	if set_occupy == true and get_cursor_item != null:
+func clear_item(delete_item: GridItemExample = get_cursor_item ,cursor_delete: bool = false):
+	if cursor_delete == true:
+		var get_start_vec = get_cursor_item.position / cell_size
+		set_cells_occupy(get_start_vec, get_cursor_item.item_database.get_item_size(get_cursor_item.is_rotated), null)
 		get_cursor_item.queue_free()
-		_tar_clean_item_occupy(get_cursor_item)
-
+		return
+	var get_start_vec = delete_item.position / cell_size
+	set_cells_occupy(get_start_vec, delete_item.item_database.get_item_size(delete_item.is_rotated), null)
+	delete_item.queue_free()
+	
+	
 func can_add_inventory(i_size: Vector2i) -> bool:
 	if _scan_inventory_cells_empty(i_size) == Vector2i(-1, -1):
 		if _scan_inventory_cells_empty(i_size, true) != Vector2i(-1, -1):
@@ -234,10 +236,6 @@ func _drag_half_item(selection: GridItemExample):
 	selection.item_database.quantity -= compute_half
 	return compute_half
 
-	
-func _tar_clean_item_occupy(clean_target: GridItemExample):
-	var get_top_left = Vector2i(clean_target.position / clean_target.item_cell_size)
-	set_cells_occupy(get_top_left, clean_target.item_size, null)
 
 func connection_item_selection():
 	for item: GridItemExample in get_children():

@@ -7,15 +7,19 @@ func grab_and_drop_item():
 			return
 
 		var mouse_grid_pos = Vector2i(interface.get_inventory_gui.get_local_mouse_position() / interface.get_inventory_gui.cell_size)
-		var get_map_item = interface.get_inventory_gui.get_grid_item(mouse_grid_pos)
-		if get_map_item == null:
-			return
+		var map_item = interface.get_inventory_gui.get_grid_item(mouse_grid_pos)
 
-		interface.grabbing_item = get_map_item
+		if map_item == null:
+			return
+			
+		var get_item_pos_index = map_item.position / map_item.item_cell_size
+		var item_size_index = map_item.item_database.get_item_size(map_item.is_rotated)
+	
+		interface.grabbing_item = map_item
 		interface.cancel_target_inventory = interface.get_inventory_gui
 		interface.cancel_rotated = interface.grabbing_item.is_rotated
 		interface.grab_before_position = Vector2i(interface.grabbing_item.position / interface.get_inventory_gui.cell_size)
-		interface.get_inventory_gui._tar_clean_item_occupy(interface.grabbing_item)
+		interface.get_inventory_gui.set_cells_occupy(get_item_pos_index, item_size_index, null)
 		interface.grabbing_item.reparent(interface)
 		interface.grabbing_item.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		interface.grab_offset = interface.grabbing_item.global_position - interface.grabbing_item.get_global_mouse_position()
@@ -49,24 +53,24 @@ func grab_and_drop_item():
 func grabbing_merge(get_source_item: GridItemExample):
 	var interface = InventoryInterface
 	
-	if interface.grabbing_item == null:
+	if not interface.is_grabbing:
 		return
 	if interface.get_inventory_gui == null:
 		return
 	if get_source_item == null:
 		return
 
-	var get_source_data = get_source_item.item_database
+	var source_data = get_source_item.item_database
 	var get_grab_data = interface.grabbing_item.item_database
-	if get_source_data.get_item_name() != get_grab_data.get_item_name():
+	if source_data.get_item_name() != get_grab_data.get_item_name():
 		return
 
-	var space: int = get_source_data.get_stack_size() - get_source_data.quantity
+	var space: int = source_data.get_stack_size() - source_data.quantity
 	if space <= 0:
 		return
 
 	var move_qty: int = mini(space, get_grab_data.quantity)
-	get_source_data.quantity += move_qty
+	source_data.quantity += move_qty
 	get_grab_data.quantity -= move_qty
 	get_source_item.update_item_viewport()
 
