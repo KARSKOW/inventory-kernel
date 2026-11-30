@@ -10,6 +10,10 @@ signal is_inventory_change(item: Node)
 
 signal _is_entered_trigger(event: InputEvent, tar_kernel)
 
+const KERNEL_INVENTORY_GROUP_REF = "kernel_inventory_group_ref"
+
+
+
 @export var map_index: Vector2i = Vector2i(1, 1):
 	set(value):
 		map_index = value
@@ -31,6 +35,8 @@ signal _is_entered_trigger(event: InputEvent, tar_kernel)
 		cell_texture = value
 		queue_redraw()
 
+@export var preview: InventoryInterface
+
 var cells_occupy_data = []
 
 
@@ -40,11 +46,18 @@ var get_cursor_item: GridItemExample
 
 var item_package: PackedScene
 
+var _last_preview_frame: bool
+
+func _enter_tree() -> void:
+	add_to_group(KERNEL_INVENTORY_GROUP_REF)
+
 
 func _ready() -> void:
 	child_entered_tree.connect(_on_item_entered_tree)
 	child_exiting_tree.connect(_on_item_exited_tree)
+	
 	gui_input.connect(_on_trigger_is_inventory)
+	
 	
 	var get_package_path := String(ProjectSettings.get_setting("inventory-kernel/item_example", ""))
 	if not get_package_path.is_empty():
@@ -52,7 +65,7 @@ func _ready() -> void:
 	
 	if item_package == null:
 		breakpoint
-
+		
 func _draw() -> void:
 	if cell_texture:
 		draw_texture_rect(
@@ -60,17 +73,26 @@ func _draw() -> void:
 			Rect2(Vector2.ZERO, size),
 			true
 		)
-	if not Engine.is_editor_hint():
-		if InventoryInterface.grabbing_item != null:
-			var get_item_size = InventoryInterface.grabbing_item.item_database.get_item_size(InventoryInterface.grabbing_item.is_rotated)
-			_update_selecter_preview(get_local_mouse_position(), get_item_size)
+	if Engine.is_editor_hint():
+		return
+	if preview == null or preview.grabbing_item == null:
+		return
+
+	var get_item_size = preview.grabbing_item.item_database.get_item_size(preview.grabbing_item.is_rotated)
+	_update_can_place_area(get_local_mouse_position(), get_item_size)
 
 
 
-func _input(_event: InputEvent) -> void:
-	if not Engine.is_editor_hint():
-		if InventoryInterface.grabbing_item != null:
-			queue_redraw()
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+
+	var preview_frame: bool = preview != null and preview.grabbing_item != null and get_global_rect().has_point(get_global_mouse_position())
+
+	if preview_frame or _last_preview_frame:
+		queue_redraw()
+
+	_last_preview_frame = preview_frame
 
 
 
@@ -303,9 +325,8 @@ func _add_item_to_grid(i_position: Vector2, quantity: int, i_data: GridItemData,
 
 				 # ===== COMPUTE CELLS RECT ===== #
 
-func _compute_top_left(math_px: Vector2, _item_size: Vector2i) -> Vector2i:
-	# 按抓取偏移计算物品的虚拟左上角
-	var virtual_top_left = math_px + InventoryInterface.grab_offset
+func _compute_top_left(mouse_px: Vector2, grab_offset: Vector2) -> Vector2i:
+	var virtual_top_left = mouse_px + grab_offset
 	var math_grid_index = virtual_top_left / cell_size
 	return Vector2i(round(math_grid_index.x), round(math_grid_index.y))
 
@@ -346,10 +367,8 @@ func _update_cells_panel() -> void:
 	queue_redraw()
 
 
-func _update_selecter_preview(mouse_px: Vector2, chooise_size: Vector2i) -> void:
-	var math_size = Vector2(chooise_size) * 0.5
-	var top_left_index = _compute_top_left(mouse_px, chooise_size)
-	var px = (Vector2(top_left_index) + math_size) * cell_size
+func _update_can_place_area(mouse_px: Vector2, chooise_size: Vector2i) -> void:
+	var top_left_index = _compute_top_left(mouse_px, preview.grab_offset)
 	
 	if not is_cells_in_bounds(top_left_index, chooise_size):
 		return
@@ -357,8 +376,7 @@ func _update_selecter_preview(mouse_px: Vector2, chooise_size: Vector2i) -> void
 	if get_cells_occupy(top_left_index, chooise_size) != null:
 		return
 	
-	var new_size = Vector2(chooise_size.x * cell_size, chooise_size.y * cell_size)
-	draw_rect(Rect2((px - new_size / 2), new_size), map_choosing_color)
+	draw_rect(Rect2(Vector2(top_left_index) * cell_size, Vector2(chooise_size) * cell_size), map_choosing_color)
 
 
 

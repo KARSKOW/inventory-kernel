@@ -1,7 +1,8 @@
 extends RefCounted
 
+var interface = InventoryInterface
+
 func grab_and_drop_item():
-	var interface = InventoryInterface
 	if interface.is_grabbing == false:
 		if interface.get_inventory_gui == null:
 			return
@@ -51,7 +52,6 @@ func grab_and_drop_item():
 	interface.grabbing_item = null
 
 func grabbing_merge(get_source_item: GridItemExample):
-	var interface = InventoryInterface
 	
 	if not interface.is_grabbing:
 		return
@@ -85,7 +85,6 @@ func grabbing_merge(get_source_item: GridItemExample):
 		
 
 func grabbing_cancel():
-	var interface = InventoryInterface
 	if interface.grabbing_item == null:
 		return
 		
@@ -114,7 +113,6 @@ func grabbing_cancel():
 
 
 func grab_half_item():
-	var interface = InventoryInterface
 	if interface.get_inventory_gui == null:
 		return
 
@@ -142,7 +140,6 @@ func grab_half_item():
 	create_new_item.item_size = get_source_item.item_size
 	create_new_item.is_rotated = get_source_item.is_rotated
 
-	interface.add_child(create_new_item)
 	create_new_item._update_item_size()
 	create_new_item.update_item_viewport()
 	get_source_item.update_item_viewport()
@@ -157,7 +154,6 @@ func grab_half_item():
 
 
 func grab_rotated_item():
-	var interface = InventoryInterface
 	if interface.grabbing_item == null:
 		return
 
@@ -175,7 +171,6 @@ func grab_exchange_item():
 
 
 func _get_computed_top_left() -> Vector2i:
-	var interface = InventoryInterface
 	var interface_grabbing_item = interface.grabbing_item
 	
 	if interface.get_inventory_gui == null or interface_grabbing_item == null:
@@ -185,7 +180,7 @@ func _get_computed_top_left() -> Vector2i:
 	var get_item_size = interface_grabbing_item.item_database.get_item_size(interface_grabbing_item.is_rotated)
 	var get_top_left = get_inventory_gui._compute_top_left(
 		get_inventory_gui.get_local_mouse_position(),
-		get_item_size
+		interface.grab_offset
 	)
 
 	if not get_inventory_gui.is_cells_in_bounds(get_top_left, get_item_size):

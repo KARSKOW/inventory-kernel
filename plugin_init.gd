@@ -67,13 +67,10 @@ func _exit_tree() -> void:
 
 
 func _enable_plugin() -> void:
-	add_autoload_singleton("InventoryInterface", "res://addons/inventorykernel/kernel/interface/inventory_interface.gd")
-
 	ProjectSettings.save()
 
 
 func _disable_plugin() -> void:
-	remove_autoload_singleton("InventoryInterface")
 	
 	_clear_settings()
 	ProjectSettings.save()

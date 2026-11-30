@@ -1,16 +1,12 @@
-extends CanvasLayer
+@tool
+extends Control
+class_name InventoryInterface
 
 signal is_item_out_of_bounds(get_grabbing_item)
 
 const GrabService = preload("uid://cdpum4qhf7ycg")
 
-const smooth_offset: float = 0.5
-
-# 抓取模式：0 = Drag（拖拽），1 = Take（拿起），对应项目设置中的枚举
-var grab_action: int
-
 var is_grabbing: bool
-
 
 var get_inventory_gui: GridInventoryMap:
 	set(value):
@@ -31,24 +27,30 @@ var cancel_source_item: GridItemExample
 var grabbing_item: GridItemExample:
 	set(value):
 		grabbing_item = value
-		if grabbing_item != null:
-			is_grabbing = true
-		else:
-			is_grabbing = false
+		is_grabbing = grabbing_item != null
 
 var grab_offset: Vector2
 var grab_before_position: Vector2i = Vector2i(-1, -1)
 
 
-var drag_server: GrabService
+var drag_server: GrabService = GrabService.new()
+
+
+@export var get_custom_inventory: Array[GridInventoryMap]
 
 func _ready() -> void:
-	_get_config()
+	if not Engine.is_editor_hint():
+		drag_server.interface = self
+		
+		var get_inventory_gui = get_tree().get_nodes_in_group(GridInventoryKernel.KERNEL_INVENTORY_GROUP_REF)
+		
+		mouse_cursor_to_inventory()
+		
+		for i: GridInventoryMap in get_inventory_gui:
+			i._is_entered_trigger.connect(_gui_grab_input)
 
 func _gui_grab_input(event: InputEvent, tar_kernel) -> void:
-	if tar_kernel != get_inventory_gui:
-		return
-	
+
 	if _input_event_trigger(event, "interface_grab_and_drop_item"):
 		drag_server.grab_and_drop_item()
 
@@ -68,11 +70,30 @@ func _process(_delta: float) -> void:
 
 	grabbing_item.global_position = grabbing_item.get_global_mouse_position() + grab_offset
 	
-func _get_config() -> void:
-	grab_action = int(ProjectSettings.get_setting("inventory-kernel/mouse_grab_action", 1))
-	drag_server = GrabService.new()
-
 func _input_event_trigger(event: InputEvent, input_name: String) -> bool:
 	if event.is_action_pressed(input_name):
 		return true
 	return false
+
+func mouse_cursor_to_inventory():
+	var get_inventory_gui = get_tree().get_nodes_in_group(GridInventoryKernel.KERNEL_INVENTORY_GROUP_REF)
+	for inventory: GridInventoryMap in get_inventory_gui:
+		inventory.preview = self
+
+		var on_enter = signal_inventory_mouse_entered.bind(inventory)
+		if not inventory.mouse_entered.is_connected(on_enter):
+			inventory.mouse_entered.connect(on_enter)
+
+		var on_exit = signal_inventory_mouse_exited.bind(inventory)
+		if not inventory.mouse_exited.is_connected(on_exit):
+			inventory.mouse_exited.connect(on_exit)
+
+func create_grabbing_item(item: GridItemExample):
+	add_child(item)
+
+func signal_inventory_mouse_entered(inventory):
+	get_inventory_gui = inventory
+
+func signal_inventory_mouse_exited(inventory):
+	if get_inventory_gui == inventory:
+		get_inventory_gui = null

@@ -9,12 +9,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		_create_cells_data()
 		_create_cells_empty_list()
-		_connect_signal()
 		
-
-func _connect_signal():
-	mouse_entered.connect(func(): InventoryInterface.get_inventory_gui = self)
-	mouse_exited.connect(func(): InventoryInterface.get_inventory_gui = null)
 
 func create_item_for_name(item_name: String, set_quantity: int, write_cache: Dictionary = {}):
 	var get_item_data: GridItemData = item_db.get_library_item(item_name)
