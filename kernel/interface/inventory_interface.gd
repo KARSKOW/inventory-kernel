@@ -35,8 +35,10 @@ var grab_before_position: Vector2i = Vector2i(-1, -1)
 
 var drag_server: GrabService = GrabService.new()
 
+var get_inventory_cursor_position: Vector2i
+var get_describe_ref: InventoryDescribes
+@export var set_describe_position_offset: Vector2
 
-@export var get_custom_inventory: Array[GridInventoryMap]
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
@@ -48,14 +50,24 @@ func _ready() -> void:
 		
 		for i: GridInventoryMap in get_inventory_gui:
 			i._is_entered_trigger.connect(_gui_grab_input)
+		
+		var load_describes_node = load(ProjectSettings.get_setting("inventory-kernel/describes_example")).instantiate()
+		add_child(load_describes_node)
+		load_describes_node.visible = false
+		get_describe_ref = load_describes_node
 
 func _gui_grab_input(event: InputEvent, tar_kernel) -> void:
 
 	if _input_event_trigger(event, "interface_grab_and_drop_item"):
 		drag_server.grab_and_drop_item()
-
+		
+	# Warning: Experimental.
+	# Need TEST this function acceptable.
+	if _input_event_trigger(event, "interface_item_options"):
+		mouse_cursor_open_options()
+		
 func _input(event: InputEvent) -> void:
-	if _input_event_trigger(event, "interface_cancel_item"):
+	if _input_event_trigger(event, "interface_grabbing_cancel_item"):
 		drag_server.grabbing_cancel()
 		
 	if _input_event_trigger(event, "interface_grabbing_half_item"):
@@ -63,6 +75,20 @@ func _input(event: InputEvent) -> void:
 		
 	if _input_event_trigger(event, "interface_grabbing_rotated_item"):
 		drag_server.grab_rotated_item()
+
+	if get_inventory_gui != null and grabbing_item == null:
+		get_inventory_cursor_position = get_inventory_gui.get_local_mouse_position() / get_inventory_gui.cell_size
+		if get_inventory_gui.get_grid_item(get_inventory_cursor_position) != null:
+			get_describe_ref.visible = true
+			get_describe_ref.position = get_inventory_gui.get_global_mouse_position() + set_describe_position_offset
+			get_describe_ref.write_item_data = get_inventory_gui.get_grid_item(get_inventory_cursor_position).item_database.data
+		else:
+			get_describe_ref.visible = false
+	else:
+		get_inventory_cursor_position = Vector2i(-1, -1)
+		get_describe_ref.visible = false
+		
+
 
 func _process(_delta: float) -> void:
 	if grabbing_item == null:
@@ -74,6 +100,12 @@ func _input_event_trigger(event: InputEvent, input_name: String) -> bool:
 	if event.is_action_pressed(input_name):
 		return true
 	return false
+
+func mouse_cursor_open_options():
+	var mouse_grid_pos = Vector2i(get_inventory_gui.get_local_mouse_position() / get_inventory_gui.cell_size)
+	if grabbing_item == null and get_inventory_gui.get_grid_item(mouse_grid_pos) != null:
+		print("open item options")
+
 
 func mouse_cursor_to_inventory():
 	var get_inventory_gui = get_tree().get_nodes_in_group(GridInventoryKernel.KERNEL_INVENTORY_GROUP_REF)

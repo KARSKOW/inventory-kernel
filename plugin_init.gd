@@ -28,17 +28,13 @@ const set_plugin_settings := {
 	}
 }
 
-var set_plugin_input = [
-	"input/interface_grab_and_drop_item",
-	"input/interface_cancel_item",
-	"input/interface_grabbing_half_item",
-	"input/interface_grabbing_rotated_item"
+const set_plugin_input := [
+	"interface_grab_and_drop_item",
+	"interface_grabbing_cancel_item",
+	"interface_grabbing_half_item",
+	"interface_grabbing_rotated_item",
+	"interface_item_options",
 ]
-
-var input_event_example = {
-	"deadzone": 0.2,
-	"events": []
-}
 
 
 var driver_theme: Control
@@ -56,8 +52,8 @@ func _enter_tree() -> void:
 	# 默认值统一由 _init_settings() 按各设置的 value 写入。
 	# 不要在这里给所有设置写输入事件字典，否则字符串/整数类型会被污染。
 
-	InputMap.load_from_project_settings()
 	_init_settings()
+	_init_input_actions()
 
 
 func _exit_tree() -> void:
@@ -79,9 +75,7 @@ func _disable_plugin() -> void:
 func _clear_settings():
 	for key in set_plugin_settings:
 		ProjectSettings.clear(key)
-		
-	for input_key in set_plugin_input:
-		ProjectSettings.clear(input_key)
+	# 输入动作只增不删：保留用户在输入映射中绑定的键位。
 
 
 
@@ -102,6 +96,33 @@ func _init_settings() -> void:
 			"hint": data["hint"],
 			"hint_string": data["hint_string"],
 		})
+
+
+func _init_input_actions() -> void:
+	var added := false
+	for action_name: String in set_plugin_input:
+		var key: String = "input/" + action_name
+		# 已存在就跳过，绝不覆盖用户已经绑定的键位。
+		if ProjectSettings.has_setting(key):
+			continue
+		
+		# 只创建空动作，按键由用户在 项目设置 > 输入映射 中自行绑定。
+		# 就地构造字典，避免多个动作共享同一个 Dictionary 引用。
+		ProjectSettings.set_setting(key, {
+			"deadzone": 0.2,
+			"events": [],
+		})
+		ProjectSettings.add_property_info({
+			"name": key,
+			"type": TYPE_DICTIONARY,
+		})
+		added = true
+	
+	# 只有确实新增动作时才保存并刷新 InputMap。
+	# 无条件 load_from_project_settings() 会把别处动态注册的动作一起清掉。
+	if added:
+		ProjectSettings.save()
+		InputMap.load_from_project_settings()
 
 
 func _make_visible(visible: bool) -> void:

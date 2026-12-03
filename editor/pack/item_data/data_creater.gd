@@ -37,6 +37,9 @@ func refresh_resource_selecter() -> void:
 	
 	resource_selecter = new_selector
 
+	if new_selector.edited_resource != selecter_resource or variant_list.get_child_count() == 0:
+		_on_resource_changed(new_selector.edited_resource)
+
 func get_item_resource_list(resource: Resource) -> Array[Dictionary]:
 	var output_result: Array[Dictionary] = []
 	var get_resource_script := resource.get_script()
@@ -74,6 +77,7 @@ func _on_resource_changed(resource) -> void:
 			var texture = VARIANT_IMAGE.instantiate()
 			variant_list.add_child(texture)
 			texture.set_variant_text(i.get("name"))
+			texture.set_variant_property(selecter_resource.get(i.get("name")))
 		
 		match i.get("type"):
 			TYPE_VECTOR2I:

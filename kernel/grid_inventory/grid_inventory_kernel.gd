@@ -58,6 +58,8 @@ func _ready() -> void:
 	
 	gui_input.connect(_on_trigger_is_inventory)
 	
+	mouse_exited.connect(func(): queue_redraw())
+	
 	
 	var get_package_path := String(ProjectSettings.get_setting("inventory-kernel/item_example", ""))
 	if not get_package_path.is_empty():
@@ -87,7 +89,7 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
-	var preview_frame: bool = preview != null and preview.grabbing_item != null and get_global_rect().has_point(get_global_mouse_position())
+	var preview_frame: bool = preview != null and preview.grabbing_item != null
 
 	if preview_frame or _last_preview_frame:
 		queue_redraw()
@@ -276,6 +278,10 @@ func get_cells_occupy(start_vec: Vector2i, item_size: Vector2i) -> GridItemExamp
 			if occupy_item != null:
 				return occupy_item
 	return null
+
+
+func get_mouse_index_position():
+	return get_local_mouse_position() / cell_size
 
 
 func is_cells_in_bounds(start_vec: Vector2i, item_size: Vector2i) -> bool:
