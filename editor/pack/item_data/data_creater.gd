@@ -120,7 +120,7 @@ func _on_editor_dialog_file_selected(path: String) -> void:
 	for property_name in variant_values:
 		new_item_data.set(property_name, variant_values[property_name])
 		printt("[savefile]", "name:", property_name, "property:", variant_values[property_name])
-	print("[done] \n")
+	print("[done] save path: ", path, "\n")
 
 	new_item_data.take_over_path(path)
 

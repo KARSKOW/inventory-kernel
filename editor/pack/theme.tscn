@@ -25,7 +25,8 @@ layout_mode = 2
 [node name="plugin-name" type="RichTextLabel" parent="theme/box" unique_id=2128143815]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-theme_override_font_sizes/italics_font_size = 32
+theme_override_font_sizes/normal_font_size = 33
+theme_override_font_sizes/bold_font_size = 16
 bbcode_enabled = true
 text = "[fade start=1 length=40][i]Inventory-kernel"
 fit_content = true
@@ -45,7 +46,7 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 16
 tab_alignment = 1
-current_tab = 3
+current_tab = 1
 
 [node name="Describes" type="TabBar" parent="theme/TabContainer" unique_id=1333337432]
 visible = false
@@ -70,13 +71,12 @@ LICENSE: [u]Apache License 2.0[/u]"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ItemData" type="TabBar" parent="theme/TabContainer" unique_id=244484200]
-visible = false
+[node name="Data Edit" type="TabBar" parent="theme/TabContainer" unique_id=244484200]
 layout_mode = 2
 script = ExtResource("1_tt3p0")
 metadata/_tab_index = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/ItemData" unique_id=370448884]
+[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/Data Edit" unique_id=370448884]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -84,36 +84,36 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HSeparator4" type="HSeparator" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=1648614315]
+[node name="HSeparator4" type="HSeparator" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=1648614315]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=1497884202]
+[node name="Label" type="Label" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=1497884202]
 layout_mode = 2
 text = "Resource template: "
 
-[node name="resource_selecter" type="EditorResourcePicker" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=862294433]
+[node name="resource_selecter" type="EditorResourcePicker" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=862294433]
 layout_mode = 2
-base_type = "GridItemData"
+base_type = "BaseItemData"
 
-[node name="HSeparator3" type="HSeparator" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=751832357]
+[node name="HSeparator3" type="HSeparator" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=751832357]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=267085436]
+[node name="Label2" type="Label" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=267085436]
 layout_mode = 2
 text = "Resource list: "
 
-[node name="variant_list" type="ScrollContainer" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=1390219825]
+[node name="variant_list" type="ScrollContainer" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=1390219825]
 custom_minimum_size = Vector2(0, 373.241)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/ItemData/VBoxContainer/variant_list" unique_id=825759093]
+[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/Data Edit/VBoxContainer/variant_list" unique_id=825759093]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="theme/TabContainer/ItemData/VBoxContainer" unique_id=243934807]
+[node name="HBoxContainer" type="HBoxContainer" parent="theme/TabContainer/Data Edit/VBoxContainer" unique_id=243934807]
 layout_mode = 2
 
-[node name="Button" type="Button" parent="theme/TabContainer/ItemData/VBoxContainer/HBoxContainer" unique_id=1439122362]
+[node name="Button" type="Button" parent="theme/TabContainer/Data Edit/VBoxContainer/HBoxContainer" unique_id=1439122362]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Save"
@@ -177,6 +177,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="API" type="TabBar" parent="theme/TabContainer" unique_id=495837967]
+visible = false
 layout_mode = 2
 metadata/_tab_index = 3
 
@@ -190,8 +191,8 @@ oversampling_override = 1.0
 position = Vector2i(0, 36)
 filters = PackedStringArray("*.tres", "*.res")
 
-[connection signal="resource_changed" from="theme/TabContainer/ItemData/VBoxContainer/resource_selecter" to="theme/TabContainer/ItemData" method="_on_resource_changed"]
-[connection signal="pressed" from="theme/TabContainer/ItemData/VBoxContainer/HBoxContainer/Button" to="theme/TabContainer/ItemData" method="_on_save_button_pressed"]
+[connection signal="resource_changed" from="theme/TabContainer/Data Edit/VBoxContainer/resource_selecter" to="theme/TabContainer/Data Edit" method="_on_resource_changed"]
+[connection signal="pressed" from="theme/TabContainer/Data Edit/VBoxContainer/HBoxContainer/Button" to="theme/TabContainer/Data Edit" method="_on_save_button_pressed"]
 [connection signal="resource_changed" from="theme/TabContainer/ItemDB/VBoxContainer/itemdb_res" to="theme/TabContainer/ItemDB" method="_on_itemdb_resource_selected"]
 [connection signal="pressed" from="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer/create_db" to="theme/TabContainer/ItemDB" method="_on_create_db_pressed"]
 [connection signal="pressed" from="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer/rebuild_db" to="theme/TabContainer/ItemDB" method="_on_rebuild_db_pressed"]

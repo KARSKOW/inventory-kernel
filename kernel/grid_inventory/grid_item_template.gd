@@ -1,8 +1,7 @@
 @tool
-@abstract
 extends Control
 
-class_name GridItemExample
+class_name GridTemplateItem
 
 signal mouse_entered_item_rect(rect: Panel)
 signal mouse_exited_item_rect()

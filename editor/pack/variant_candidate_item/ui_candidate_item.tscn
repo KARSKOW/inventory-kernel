@@ -2,15 +2,26 @@
 
 [ext_resource type="Script" uid="uid://bs1rwd4w5r5q7" path="res://addons/inventorykernel/editor/pack/variant_candidate_item/ui_candidate_item.gd" id="1_usn7k"]
 
-[node name="ui_candidate_item" type="HBoxContainer" unique_id=1953471364]
-anchors_preset = 10
+[node name="ui_candidate_item" type="HBoxContainer" unique_id=80114417]
+anchors_preset = -1
 anchor_right = 1.0
-offset_bottom = 31.0
+anchor_bottom = 0.09876543
 grow_horizontal = 2
 size_flags_horizontal = 3
 script = ExtResource("1_usn7k")
+metadata/_edit_use_anchors_ = true
 
-[node name="repeat" type="RichTextLabel" parent="." unique_id=618142168]
+[node name="HBoxContainer2" type="HBoxContainer" parent="." unique_id=1065996652]
+layout_mode = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="texture" type="TextureRect" parent="HBoxContainer2" unique_id=1420372880]
+custom_minimum_size = Vector2(174.725, 64)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="repeat" type="RichTextLabel" parent="HBoxContainer2" unique_id=618142168]
 visible = false
 custom_minimum_size = Vector2(75.104, 0)
 layout_mode = 2
@@ -21,14 +32,40 @@ autowrap_mode = 1
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EditorResourcePicker" type="EditorResourcePicker" parent="." unique_id=559126846]
+[node name="name" type="RichTextLabel" parent="HBoxContainer2" unique_id=81506491]
+custom_minimum_size = Vector2(174.867, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-base_type = "GridItemData"
+text = "// no resource name//"
+autowrap_mode = 0
+vertical_alignment = 1
+maximum_font_size = 25
 
-[node name="Button" type="Button" parent="." unique_id=1270569412]
+[node name="path" type="RichTextLabel" parent="HBoxContainer2" unique_id=215203414]
+custom_minimum_size = Vector2(672.576, 0)
+layout_mode = 2
+text = "[ no resource path ]"
+autowrap_mode = 0
+vertical_alignment = 1
+maximum_font_size = 18
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1013354936]
+layout_mode = 2
+alignment = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="add" type="Button" parent="HBoxContainer" unique_id=280848001]
+layout_mode = 2
+text = "Add"
+
+[node name="remove" type="Button" parent="HBoxContainer" unique_id=1270569412]
 layout_mode = 2
 text = "Remove"
 
-[connection signal="resource_changed" from="EditorResourcePicker" to="." method="_on_editor_resource_picker_resource_changed"]
-[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
+[node name="EditorFileDialog" type="EditorFileDialog" parent="." unique_id=1425051697]
+oversampling_override = 1.0
+file_mode = 0
+filters = PackedStringArray("*.tres")
+
+[connection signal="pressed" from="HBoxContainer/add" to="." method="_on_add_pressed"]
+[connection signal="pressed" from="HBoxContainer/remove" to="." method="_on_remove_item_button_pressed"]
+[connection signal="file_selected" from="EditorFileDialog" to="." method="_on_editor_file_dialog_file_selected"]

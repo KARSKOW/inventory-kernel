@@ -8,9 +8,7 @@ signal inventory_overflow_item(overflow_data: Array)
 signal inventory_placed_failed()
 signal is_inventory_change(item: Node)
 
-signal _is_entered_trigger(event: InputEvent, tar_kernel)
-
-const KERNEL_INVENTORY_GROUP_REF = "kernel_inventory_group_ref"
+const PLUGIN_KERNEL_INVENTORY_GROUP_REF = "kernel_inventory_group_ref"
 
 
 
@@ -42,21 +40,21 @@ var cells_occupy_data = []
 
 var cells_non_occupy_list = {}
 
-var get_cursor_item: GridItemExample
+var get_cursor_item: GridTemplateItem
 
 var item_package: PackedScene
 
 var _last_preview_frame: bool
 
 func _enter_tree() -> void:
-	add_to_group(KERNEL_INVENTORY_GROUP_REF)
+	add_to_group(PLUGIN_KERNEL_INVENTORY_GROUP_REF)
 
 
-func _ready() -> void:
+func init_kernel() -> void:
 	child_entered_tree.connect(_on_item_entered_tree)
 	child_exiting_tree.connect(_on_item_exited_tree)
 	
-	gui_input.connect(_on_trigger_is_inventory)
+	visibility_changed
 	
 	mouse_exited.connect(func(): queue_redraw())
 	
@@ -99,58 +97,57 @@ func _process(_delta: float) -> void:
 
 
 func create_grid_item(item_name: String, set_quantity: int, write_cache: Dictionary = {}):
-	var get_item_data: GridItemData = item_db.get_library_item(item_name)
-	if get_item_data == null:
+	var item_data: GridItemData = item_db.get_library_item(item_name)
+	if item_data == null:
 		print_rich("[color=red] [ERROR][/color]", " Can't found this item: ", item_name)
 		inventory_overflow_item.emit([item_name, set_quantity])
 		return
 
 
-	var size_normal: Vector2i = get_item_data.item_size
-	var size_rotated := Vector2i(get_item_data.item_size.y, get_item_data.item_size.x)
-	var get_top_left = scan_can_place_cells(size_normal)
-	var get_top_left_rotated = scan_can_place_cells(size_rotated)
+	var size_normal: Vector2i = item_data.item_size
+	var size_rotated := Vector2i(item_data.item_size.y, item_data.item_size.x)
+	var top_left = scan_can_place_cells(size_normal)
+	var top_left_rotated = scan_can_place_cells(size_rotated)
 
-	if get_top_left == Vector2i(-1, -1):
-		if get_top_left_rotated != Vector2i(-1, -1):
-			var set_top_left_rotate = Vector2(get_top_left_rotated) * cell_size
-			_add_item_to_grid(set_top_left_rotate, set_quantity, get_item_data, true, write_cache)
 
-			return
-		print_rich("[color=red] [ERROR][/color]", " Can't add this item. this object will not be generated. ")
-		inventory_overflow_item.emit([item_name, set_quantity])
-		return
+	match _add_item_rules(top_left, top_left_rotated, set_quantity, item_data):
+		0:
+			print_rich("[color=yellow] [Kernel] [/color]", "[b] No area can place this item.[/b] this item: { ", item_data.item_name, " ", set_quantity, " } will [b][u]NOT[/u][/b] be generated. ")
 	
-	var set_top_left = Vector2(get_top_left) * cell_size
-	_add_item_to_grid(set_top_left, set_quantity, get_item_data, false, write_cache)
+		1:
+			var set_top_left = Vector2(top_left) * cell_size
+			_add_item_to_grid(set_top_left, set_quantity, item_data, false, write_cache)
+		2:
+			var set_top_left_rotate = Vector2(top_left_rotated) * cell_size
+			_add_item_to_grid(set_top_left_rotate, set_quantity, item_data, true, write_cache)
 
 
 
 func create_grid_item_for_resource(item_data: GridItemData, set_quantity: int, write_cache: Dictionary = {}):
 	var size_normal: Vector2i = item_data.item_size
 	var size_rotated := Vector2i(item_data.item_size.y, item_data.item_size.x)
-	var get_top_left = scan_can_place_cells(size_normal)
-	var get_top_left_rotated = scan_can_place_cells(size_rotated)
-
-	if get_top_left == Vector2i(-1, -1):
-		if get_top_left_rotated != Vector2i(-1, -1):
-			var set_top_left_rotate = Vector2(get_top_left_rotated) * cell_size
-			_add_item_to_grid(set_top_left_rotate, set_quantity, item_data, true, write_cache)
-
-			return
-		print_rich("[color=red] [ERROR][/color]", " Can't add this item. this object will not be generated. ")
-		inventory_overflow_item.emit([item_data.name, set_quantity])
-		return
+	var top_left = scan_can_place_cells(size_normal)
+	var top_left_rotated = scan_can_place_cells(size_rotated)
 	
-	var set_top_left = Vector2(get_top_left) * cell_size
-	_add_item_to_grid(set_top_left, set_quantity, item_data, false, write_cache)
+	match _add_item_rules(top_left, top_left_rotated, set_quantity, item_data):
+		0:
+			print_rich("[color=yellow] [KN-WARNING] [/color]", " [b] No area can place this item. [/b] this object will not be generated. ")
+		
+		1:
+			var set_top_left = Vector2(top_left) * cell_size
+			_add_item_to_grid(set_top_left, set_quantity, item_data, false, write_cache)
+		2:
+			var set_top_left_rotate = Vector2(top_left_rotated) * cell_size
+			_add_item_to_grid(set_top_left_rotate, set_quantity, item_data, true, write_cache)
+		_:
+			print_rich("[color=red] [ERROR-KN] [/color]", " No add item rules can found. ")
 
 
 # Warning: Experimental.
 # Need TEST this function acceptable.
 func find_grid_item(item_name: String):
 	var found_item = []
-	for item: GridItemExample in get_children():
+	for item: GridTemplateItem in get_children():
 		if item.item_database.get_item_name() == item_name:
 			found_item.append(item)
 	return found_item
@@ -158,7 +155,7 @@ func find_grid_item(item_name: String):
 
 # Warning: Experimental.
 # Need TEST this function acceptable.
-func placed_grid_item(item_object: GridItemExample):
+func placed_grid_item(item_object: GridTemplateItem):
 	if scan_can_place_cells(item_object.item_database.get_item_size(item_object.is_rotated)) != Vector2i(-1, -1):
 		item_object.reparent(self)
 		item_object.position = scan_can_place_cells(item_object.item_database.get_item_size(item_object.is_rotated)) * cell_size
@@ -168,13 +165,13 @@ func placed_grid_item(item_object: GridItemExample):
 
 # Warning: Experimental.
 # Need TEST this function acceptable.
-func remove_grid_item(item_object: GridItemExample):
+func remove_grid_item(item_object: GridTemplateItem):
 	var get_item_size = item_object.item_database.get_item_size(item_object.is_rotated)
 	set_cells_occupy(Vector2i(Vector2(item_object.position) / cell_size), get_item_size, null)
 	item_object.queue_free()
 
 
-func get_grid_item(target: Vector2i) -> GridItemExample:
+func get_grid_item(target: Vector2i) -> GridTemplateItem:
 	if not is_cells_in_bounds(target, Vector2i.ONE):
 		return null
 
@@ -193,7 +190,7 @@ func get_grid_item(target: Vector2i) -> GridItemExample:
 func create_snapshot() -> Array:
 	var save_timeshift = []
 	if get_child_count() > 0:
-		for item: GridItemExample in get_children():
+		for item: GridTemplateItem in get_children():
 			if item.item_database == null:
 				continue
 			var create_config = {}
@@ -266,7 +263,7 @@ func get_cells_occupy_map() -> Array:
 	return cell_list
 
 
-func get_cells_occupy(start_vec: Vector2i, item_size: Vector2i) -> GridItemExample:
+func get_cells_occupy(start_vec: Vector2i, item_size: Vector2i) -> GridTemplateItem:
 	assert(is_cells_in_bounds(start_vec, item_size))
 
 	if cells_occupy_data.is_empty():
@@ -299,6 +296,16 @@ func is_cells_in_bounds(start_vec: Vector2i, item_size: Vector2i) -> bool:
 
 	return true
 
+func _add_item_rules(top_left: Vector2i, top_left_rotated: Vector2i, quantity: int, data: GridItemData):
+	if top_left == Vector2i(-1, -1):
+		if top_left_rotated != Vector2i(-1, -1):
+			return 2
+			
+		inventory_overflow_item.emit([data.item_name, quantity])
+		return 0
+	
+	return 1
+
 
 func _create_grid_item_base(data: GridItemData, i_position: Vector2, quantity: int, is_rotated: bool, write_cache: Dictionary = {}):
 	if data == null:
@@ -309,7 +316,7 @@ func _create_grid_item_base(data: GridItemData, i_position: Vector2, quantity: i
 
 
 func _add_item_to_grid(i_position: Vector2, quantity: int, i_data: GridItemData, is_rotated: bool = false, write_cache: Dictionary = {}) -> void:
-	var inter_item: GridItemExample = item_package.instantiate()
+	var inter_item: GridTemplateItem = item_package.instantiate()
 	var i_position_index = Vector2(i_position) / cell_size
 	
 	inter_item.position = i_position
@@ -385,11 +392,6 @@ func _update_can_place_area(mouse_px: Vector2, chooise_size: Vector2i) -> void:
 	draw_rect(Rect2(Vector2(top_left_index) * cell_size, Vector2(chooise_size) * cell_size), map_choosing_color)
 
 
-
-func _on_trigger_is_inventory(event: InputEvent) -> void:
-	_is_entered_trigger.emit(event, self)
-
-
 func _dev_update_index() -> void:
 	_update_cells_panel()
 
@@ -407,3 +409,9 @@ func _on_item_entered_tree(node):
 	
 func _on_item_exited_tree(node):
 	is_inventory_change.emit(node)
+	
+func _is_inventory_visibility_change():
+	if self.visible == true:
+		add_to_group(InventoryInterface.INTERFACE_INVENTORY_VISIBILITY)
+		return
+	remove_from_group(InventoryInterface.INTERFACE_INVENTORY_VISIBILITY)

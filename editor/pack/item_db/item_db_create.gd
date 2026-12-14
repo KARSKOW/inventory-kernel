@@ -36,83 +36,87 @@ func _set_itemdb():
 	join_item_button.visible = true
 
 func _read_candidate_list():
-	if selected_resource != null:
-		for i in selected_resource.item_library.values():
-			var set_candidate_item = UI_CANDIDATE_ITEM.instantiate()
-			candidate_item_list.add_child(set_candidate_item)
-			set_candidate_item.set_resource(i)
+	_clean_candidate_list()
+	if selected_resource == null:
+		return
+
+	for i in selected_resource.item_library.values():
+		var set_candidate_item = UI_CANDIDATE_ITEM.instantiate()
+		candidate_item_list.add_child(set_candidate_item)
+		set_candidate_item.selected_resource = i
 			
 func _clean_candidate_list():
-	if candidate_item_list.get_children().is_empty():
-		return
-	
 	for i in candidate_item_list.get_children():
+		candidate_item_list.remove_child(i)
 		i.queue_free()
 
-func _create_new_file():
-	var create_db = ItemDB.new()
+func _build_library_from_candidates() -> Dictionary:
 	var library: Dictionary = {}
-	for i in candidate_item_list.get_children():
-		if i.picker_resource == null:
-			printt("[creating-db]", "No resource.", "[ SKIP ]")
-		else:
-			if library.has(i.picker_resource.item_name):
-				i.is_mark_skip = true
-				printt("[creating-db]", i.picker_resource.item_name, "[ SKIP ]")
-			else:
-				library[i.picker_resource.item_name] = i.picker_resource
-				printt("[creating-db]", i.picker_resource.item_name)
 
+	for i in candidate_item_list.get_children():
+		var item_resource: BaseItemData = i.selected_resource as BaseItemData
+		if item_resource == null:
+			i.is_mark_skip = true
+			printt("[item-db]", "No valid resource.", "[ SKIP ]")
+			continue
+
+		var item_name: String = item_resource.item_name
+
+		library[item_name] = item_resource
+		printt("[item-db]", item_name)
+
+	return library
+
+func _create_new_file() -> Error:
 	if file_path.is_empty():
 		push_error("[creating-db] No save path selected.")
-		return
+		return ERR_UNCONFIGURED
 
+	var library := _build_library_from_candidates()
+
+	var create_db = ItemDB.new()
 	create_db.item_library = library
 
 	var save_db := ResourceSaver.save(create_db, file_path)
 	if save_db != OK:
 		push_error("[creating-db] Failed to save '%s': %s (%d)" % [file_path, error_string(save_db), save_db])
-		return
+		return save_db
 		
 	EditorInterface.get_resource_filesystem().scan()
 	print("[done]")
+	return OK
 	
-func _overwrite_file():
+func _overwrite_file() -> Error:
 	if selected_resource == null:
 		push_error("[rebuild-db] No ItemDB selected.")
-		return
-	
-	var copy_library = selected_resource.item_library.duplicate()
-	var new_library: Dictionary = {}
-	for i in candidate_item_list.get_children():
-		if i.picker_resource == null:
-			i.is_mark_repeat = false
-			printt("[rebuild-db]", "No resource.", "[ SKIP ]")
-		else:
-			if copy_library.has(i.picker_resource.item_name):
-				i.is_mark_repeat = true
-				new_library[i.picker_resource.item_name] = i.picker_resource
-				printt("[rebuild-db]", i.picker_resource.item_name, "[ REPEAT ]")
-			else:
-				new_library[i.picker_resource.item_name] = i.picker_resource
-				printt("[rebuild-db]", i.picker_resource.item_name)
-
-	selected_resource.item_library = new_library
+		return ERR_UNCONFIGURED
 
 	var path := selected_resource.resource_path
 	if path.is_empty():
 		path = file_path
+
 	if path.is_empty():
 		push_error("[rebuild-db] No save path selected.")
-		return
+		return ERR_UNCONFIGURED
+
+	var new_library := _build_library_from_candidates()
+	if new_library.is_empty():
+		push_error("[rebuild-db] No valid item resource. Overwrite aborted to avoid clearing the ItemDB.")
+		return ERR_INVALID_DATA
+
+	var old_library: Dictionary = selected_resource.item_library
+	selected_resource.item_library = new_library
 
 	var save_db := ResourceSaver.save(selected_resource, path)
 	if save_db != OK:
+		selected_resource.item_library = old_library
 		push_error("[rebuild-db] Failed to save '%s': %s (%d)" % [path, error_string(save_db), save_db])
-		return
-		
+		return save_db
+
+	_read_candidate_list()
 	EditorInterface.get_resource_filesystem().scan()
 	print("[done]")
+	return OK
 
 
 func _on_create_db_pressed() -> void:
@@ -130,9 +134,18 @@ func _on_join_item_pressed() -> void:
 
 func _on_editor_file_selected(path: String) -> void:
 	file_path = path
-	_create_new_file()
-	itemdb_res.edited_resource = load(path)
-	selected_resource = load(path)
+
+	var create_result := _create_new_file()
+	if create_result != OK:
+		return
+
+	var created_resource := load(path)
+	if created_resource == null:
+		push_error("[creating-db] Failed to load '%s'." % path)
+		return
+
+	itemdb_res.edited_resource = created_resource
+	selected_resource = created_resource
 	printt("[creating-db]", "Saved:", file_path)
 
 

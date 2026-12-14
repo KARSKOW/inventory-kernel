@@ -1,29 +1,33 @@
 @tool
 extends HBoxContainer
 
-@onready var repeat: RichTextLabel = $repeat
+@onready var repeat: RichTextLabel = $HBoxContainer2/repeat
+@onready var resource_name: RichTextLabel = $HBoxContainer2/name
+@onready var texture: TextureRect = $HBoxContainer2/texture
+@onready var path: RichTextLabel = $HBoxContainer2/path
 
-@onready var editor_resource_picker: EditorResourcePicker = $EditorResourcePicker
+@onready var editor_file_dialog: EditorFileDialog = $EditorFileDialog
 
-
-var is_mark_repeat: bool = false:
+var selected_resource: Resource:
 	set(value):
-		is_mark_repeat = value
-		repeat.visible = is_mark_repeat
-
-var picker_resource: Resource
-
-func set_resource(res: Resource) -> void:
-	editor_resource_picker.edited_resource = res
-	picker_resource = res
+		selected_resource = value
+		var res_as_item = selected_resource as BaseItemData
+		resource_name.text = res_as_item.item_name
+		texture.texture = res_as_item.item_image
+		path.text = res_as_item.get_path()
 
 
-func _on_editor_resource_picker_resource_changed(resource: Resource) -> void:
-	if resource == null:
-		picker_resource = null
-		return
-	picker_resource = resource
+func _on_remove_item_button_pressed() -> void:
+	var parent := get_parent()
+	if parent != null:
+		parent.remove_child(self)
+	queue_free()
 
 
-func _on_button_pressed() -> void:
-	self.queue_free()
+func _on_add_pressed() -> void:
+	editor_file_dialog.popup_file_dialog()
+
+
+func _on_editor_file_dialog_file_selected(path: String) -> void:
+	selected_resource = load(path)
+	print(selected_resource)
