@@ -118,60 +118,60 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Save"
 
-[node name="ItemDB" type="TabBar" parent="theme/TabContainer" unique_id=1111191295]
+[node name="Item Library" type="TabBar" parent="theme/TabContainer" unique_id=1111191295]
 visible = false
 layout_mode = 2
 script = ExtResource("2_h2ka8")
 metadata/_tab_index = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/ItemDB" unique_id=2108582745]
+[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/Item Library" unique_id=2108582745]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 23.0
 grow_horizontal = 2
 
-[node name="HSeparator" type="HSeparator" parent="theme/TabContainer/ItemDB/VBoxContainer" unique_id=1149782598]
+[node name="HSeparator" type="HSeparator" parent="theme/TabContainer/Item Library/VBoxContainer" unique_id=1149782598]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="theme/TabContainer/ItemDB/VBoxContainer" unique_id=1252345761]
+[node name="Label" type="Label" parent="theme/TabContainer/Item Library/VBoxContainer" unique_id=1252345761]
 layout_mode = 2
 text = "ItemDB"
 
-[node name="HSeparator2" type="HSeparator" parent="theme/TabContainer/ItemDB/VBoxContainer" unique_id=645028420]
+[node name="HSeparator2" type="HSeparator" parent="theme/TabContainer/Item Library/VBoxContainer" unique_id=645028420]
 layout_mode = 2
 
-[node name="itemdb_res" type="EditorResourcePicker" parent="theme/TabContainer/ItemDB/VBoxContainer" unique_id=317435591]
+[node name="itemdb_res" type="EditorResourcePicker" parent="theme/TabContainer/Item Library/VBoxContainer" unique_id=317435591]
 custom_minimum_size = Vector2(200.852, 35.83)
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 4
-base_type = "ItemDB"
+base_type = "InventoryItemLibrary"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="theme/TabContainer/ItemDB/VBoxContainer" unique_id=2031668386]
+[node name="HBoxContainer" type="HBoxContainer" parent="theme/TabContainer/Item Library/VBoxContainer" unique_id=2031668386]
 layout_mode = 2
 alignment = 1
 
-[node name="create_db" type="Button" parent="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer" unique_id=1875819947]
+[node name="create_db" type="Button" parent="theme/TabContainer/Item Library/VBoxContainer/HBoxContainer" unique_id=1875819947]
 layout_mode = 2
 text = "Create ItemDB"
 
-[node name="rebuild_db" type="Button" parent="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer" unique_id=548648353]
+[node name="rebuild_db" type="Button" parent="theme/TabContainer/Item Library/VBoxContainer/HBoxContainer" unique_id=548648353]
 visible = false
 layout_mode = 2
 text = "Re-build ItemDB"
 
-[node name="join_item" type="Button" parent="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer" unique_id=1406723475]
+[node name="join_item" type="Button" parent="theme/TabContainer/Item Library/VBoxContainer/HBoxContainer" unique_id=1406723475]
 visible = false
 layout_mode = 2
 text = "Join item"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="theme/TabContainer/ItemDB/VBoxContainer" unique_id=1168796398]
+[node name="ScrollContainer" type="ScrollContainer" parent="theme/TabContainer/Item Library/VBoxContainer" unique_id=1168796398]
 custom_minimum_size = Vector2(0, 476.119)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/ItemDB/VBoxContainer/ScrollContainer" unique_id=164198245]
+[node name="VBoxContainer" type="VBoxContainer" parent="theme/TabContainer/Item Library/VBoxContainer/ScrollContainer" unique_id=164198245]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -193,7 +193,7 @@ filters = PackedStringArray("*.tres", "*.res")
 
 [connection signal="resource_changed" from="theme/TabContainer/Data Edit/VBoxContainer/resource_selecter" to="theme/TabContainer/Data Edit" method="_on_resource_changed"]
 [connection signal="pressed" from="theme/TabContainer/Data Edit/VBoxContainer/HBoxContainer/Button" to="theme/TabContainer/Data Edit" method="_on_save_button_pressed"]
-[connection signal="resource_changed" from="theme/TabContainer/ItemDB/VBoxContainer/itemdb_res" to="theme/TabContainer/ItemDB" method="_on_itemdb_resource_selected"]
-[connection signal="pressed" from="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer/create_db" to="theme/TabContainer/ItemDB" method="_on_create_db_pressed"]
-[connection signal="pressed" from="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer/rebuild_db" to="theme/TabContainer/ItemDB" method="_on_rebuild_db_pressed"]
-[connection signal="pressed" from="theme/TabContainer/ItemDB/VBoxContainer/HBoxContainer/join_item" to="theme/TabContainer/ItemDB" method="_on_join_item_pressed"]
+[connection signal="resource_changed" from="theme/TabContainer/Item Library/VBoxContainer/itemdb_res" to="theme/TabContainer/Item Library" method="_on_itemdb_resource_selected"]
+[connection signal="pressed" from="theme/TabContainer/Item Library/VBoxContainer/HBoxContainer/create_db" to="theme/TabContainer/Item Library" method="_on_create_db_pressed"]
+[connection signal="pressed" from="theme/TabContainer/Item Library/VBoxContainer/HBoxContainer/rebuild_db" to="theme/TabContainer/Item Library" method="_on_rebuild_db_pressed"]
+[connection signal="pressed" from="theme/TabContainer/Item Library/VBoxContainer/HBoxContainer/join_item" to="theme/TabContainer/Item Library" method="_on_join_item_pressed"]

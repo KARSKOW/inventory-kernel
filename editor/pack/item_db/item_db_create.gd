@@ -15,7 +15,7 @@ var file_path: String = "":
 	set(value):
 		file_path = value
 
-var selected_resource: ItemDB:
+var selected_resource: InventoryItemLibrary:
 	set(value):
 		selected_resource = value
 		_set_itemdb()
@@ -74,7 +74,7 @@ func _create_new_file() -> Error:
 
 	var library := _build_library_from_candidates()
 
-	var create_db = ItemDB.new()
+	var create_db = InventoryItemLibrary.new()
 	create_db.item_library = library
 
 	var save_db := ResourceSaver.save(create_db, file_path)

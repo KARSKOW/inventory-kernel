@@ -20,7 +20,7 @@ const PLUGIN_KERNEL_INVENTORY_GROUP_REF = "kernel_inventory_group_ref"
 #@export var map_choosing_texture: Texture2D
 @export var map_choosing_color: Color
 		
-@export var item_db: ItemDB
+@export var item_db: InventoryItemLibrary
 
 @export_group("Cell setting")
 @export var cell_size: int = 64:

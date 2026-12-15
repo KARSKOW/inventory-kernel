@@ -1,5 +1,5 @@
 extends Resource
-class_name ItemDB
+class_name InventoryItemLibrary
 
 @export var item_library: Dictionary
 
