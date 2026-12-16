@@ -20,7 +20,7 @@ const PLUGIN_KERNEL_INVENTORY_GROUP_REF = "kernel_inventory_group_ref"
 #@export var map_choosing_texture: Texture2D
 @export var map_choosing_color: Color
 		
-@export var item_db: InventoryItemLibrary
+@export var item_library: InventoryItemLibrary
 
 @export_group("Cell setting")
 @export var cell_size: int = 64:
@@ -97,7 +97,7 @@ func _process(_delta: float) -> void:
 
 
 func create_grid_item(item_name: String, set_quantity: int, write_cache: Dictionary = {}):
-	var item_data: GridItemData = item_db.get_library_item(item_name)
+	var item_data: GridItemData = item_library.get_library_item(item_name)
 	if item_data == null:
 		print_rich("[color=red] [ERROR][/color]", " Can't found this item: ", item_name)
 		inventory_overflow_item.emit([item_name, set_quantity])

@@ -12,7 +12,7 @@ func _ready() -> void:
 		
 
 func create_item_for_name(item_name: String, set_quantity: int, write_cache: Dictionary = {}):
-	var get_item_data: GridItemData = item_db.get_library_item(item_name)
+	var get_item_data: GridItemData = item_library.get_library_item(item_name)
 
 	if get_item_data == null:
 		print("Can't found this item: ", item_name)
@@ -87,7 +87,7 @@ func has_item_name(target_name: String) -> bool:
 	return false
 
 func addition_item(target_name: String, add_quantity: int, write_cache: Dictionary = {}):
-	var addition_item_data: GridItemData = item_db.get_library_item(target_name)
+	var addition_item_data: GridItemData = item_library.get_library_item(target_name)
 	if addition_item_data == null:
 		return
 
@@ -120,7 +120,7 @@ func addition_item(target_name: String, add_quantity: int, write_cache: Dictiona
 			create_grid_item(addition_item_data.item_name, quantity_left, write_cache)
 
 func subtract_item(target_name: String, sub_quantity: int):
-	var subtract_item_data: GridItemData = item_db.get_library_item(target_name)
+	var subtract_item_data: GridItemData = item_library.get_library_item(target_name)
 	var get_currect_item = find_grid_item(target_name)
 	var quantity_left: int = sub_quantity
 	if subtract_item_data == null:
