@@ -147,6 +147,7 @@ func _on_editor_file_selected(path: String) -> void:
 
 	itemdb_res.edited_resource = created_resource
 	selected_resource = created_resource
+	rebuild_db_button.visible = true
 	printt("[creating-db]", "Saved:", file_path)
 
 
@@ -156,5 +157,8 @@ func _on_itemdb_resource_selected(resource: Resource) -> void:
 		selected_resource = null
 		_clear_candidate_list()
 		return
+	join_item_button.visible = true
+	rebuild_db_button.visible = true
 	selected_resource = resource
 	_read_candidate_list()
+	

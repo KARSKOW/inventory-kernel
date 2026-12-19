@@ -11,7 +11,6 @@ signal is_inventory_change(item: Node)
 const PLUGIN_KERNEL_INVENTORY_GROUP_REF = "kernel_inventory_group_ref"
 
 
-
 @export var map_index: Vector2i = Vector2i(1, 1):
 	set(value):
 		map_index = value
@@ -44,17 +43,23 @@ var get_cursor_item: GridTemplateItem
 
 var item_package: PackedScene
 
+var save_session: _SaveSession
+var item_action_session: _ItemActionSession
+
 var _last_preview_frame: bool
+
+
 
 func _enter_tree() -> void:
 	add_to_group(PLUGIN_KERNEL_INVENTORY_GROUP_REF)
+	save_session = _SaveSession.new(self)
+	item_action_session = _ItemActionSession.new(self)
 
 
 func init_kernel() -> void:
 	child_entered_tree.connect(_on_item_entered_tree)
 	child_exiting_tree.connect(_on_item_exited_tree)
 	
-	visibility_changed
 	
 	mouse_exited.connect(func(): queue_redraw())
 	
@@ -95,82 +100,6 @@ func _process(_delta: float) -> void:
 	_last_preview_frame = preview_frame
 
 
-
-func create_grid_item(item_name: String, set_quantity: int, write_cache: Dictionary = {}):
-	var item_data: GridItemData = item_library.get_library_item(item_name)
-	if item_data == null:
-		print_rich("[color=red] [ERROR][/color]", " Can't found this item: ", item_name)
-		inventory_overflow_item.emit([item_name, set_quantity])
-		return
-
-
-	var size_normal: Vector2i = item_data.item_size
-	var size_rotated := Vector2i(item_data.item_size.y, item_data.item_size.x)
-	var top_left = scan_can_place_cells(size_normal)
-	var top_left_rotated = scan_can_place_cells(size_rotated)
-
-
-	match _add_item_rules(top_left, top_left_rotated, set_quantity, item_data):
-		0:
-			print_rich("[color=yellow] [Kernel] [/color]", "[b] No area can place this item.[/b] this item: { ", item_data.item_name, " ", set_quantity, " } will [b][u]NOT[/u][/b] be generated. ")
-	
-		1:
-			var set_top_left = Vector2(top_left) * cell_size
-			_add_item_to_grid(set_top_left, set_quantity, item_data, false, write_cache)
-		2:
-			var set_top_left_rotate = Vector2(top_left_rotated) * cell_size
-			_add_item_to_grid(set_top_left_rotate, set_quantity, item_data, true, write_cache)
-
-
-
-func create_grid_item_for_resource(item_data: GridItemData, set_quantity: int, write_cache: Dictionary = {}):
-	var size_normal: Vector2i = item_data.item_size
-	var size_rotated := Vector2i(item_data.item_size.y, item_data.item_size.x)
-	var top_left = scan_can_place_cells(size_normal)
-	var top_left_rotated = scan_can_place_cells(size_rotated)
-	
-	match _add_item_rules(top_left, top_left_rotated, set_quantity, item_data):
-		0:
-			print_rich("[color=yellow] [KN-WARNING] [/color]", " [b] No area can place this item. [/b] this object will not be generated. ")
-		
-		1:
-			var set_top_left = Vector2(top_left) * cell_size
-			_add_item_to_grid(set_top_left, set_quantity, item_data, false, write_cache)
-		2:
-			var set_top_left_rotate = Vector2(top_left_rotated) * cell_size
-			_add_item_to_grid(set_top_left_rotate, set_quantity, item_data, true, write_cache)
-		_:
-			print_rich("[color=red] [ERROR-KN] [/color]", " No add item rules can found. ")
-
-
-# Warning: Experimental.
-# Need TEST this function acceptable.
-func find_grid_item(item_name: String):
-	var found_item = []
-	for item: GridTemplateItem in get_children():
-		if item.item_database.get_item_name() == item_name:
-			found_item.append(item)
-	return found_item
-
-
-# Warning: Experimental.
-# Need TEST this function acceptable.
-func placed_grid_item(item_object: GridTemplateItem):
-	if scan_can_place_cells(item_object.item_database.get_item_size(item_object.is_rotated)) != Vector2i(-1, -1):
-		item_object.reparent(self)
-		item_object.position = scan_can_place_cells(item_object.item_database.get_item_size(item_object.is_rotated)) * cell_size
-		set_cells_occupy(Vector2i(Vector2(item_object.position) / cell_size), item_object.item_database.get_item_size(item_object.is_rotated), item_object)
-	else:
-		inventory_placed_failed.emit()
-
-# Warning: Experimental.
-# Need TEST this function acceptable.
-func remove_grid_item(item_object: GridTemplateItem):
-	var get_item_size = item_object.item_database.get_item_size(item_object.is_rotated)
-	set_cells_occupy(Vector2i(Vector2(item_object.position) / cell_size), get_item_size, null)
-	item_object.queue_free()
-
-
 func get_grid_item(target: Vector2i) -> GridTemplateItem:
 	if not is_cells_in_bounds(target, Vector2i.ONE):
 		return null
@@ -185,41 +114,6 @@ func get_grid_item(target: Vector2i) -> GridTemplateItem:
 		return null
 
 	return cells_occupy_data[target.y][target.x]
-
-
-func create_snapshot() -> Array:
-	var save_timeshift = []
-	if get_child_count() > 0:
-		for item: GridTemplateItem in get_children():
-			if item.item_database == null:
-				continue
-			var create_config = {}
-			create_config["data"] = item.item_database.data
-			create_config["quantity"] = item.item_database.quantity
-			create_config["position"] = item.position
-			create_config["is_rotated"] = item.is_rotated
-			create_config["cache_storage"] = item.item_database.cache
-			save_timeshift.append(create_config)
-
-	return save_timeshift
-
-
-
-func read_snapshot(read_resource: Array) -> void:
-	if not read_resource.is_empty():
-		for sav_config in read_resource:
-			var port_data: GridItemData = sav_config.get("data")
-			var port_quantity = sav_config.get("quantity")
-			var port_position = sav_config.get("position")
-			var port_is_rotated = sav_config.get("is_rotated")
-			var port_cache = sav_config.get("cache_storage")
-			
-			if port_data == null:
-				continue
-			if port_cache == null:
-				continue
-			_create_grid_item_base(port_data, port_position, port_quantity, port_is_rotated, port_cache)
-
 
 
 func scan_can_place_cells(item_size: Vector2i):

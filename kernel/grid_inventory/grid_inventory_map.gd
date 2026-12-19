@@ -22,11 +22,11 @@ func create_item_for_name(item_name: String, set_quantity: int, write_cache: Dic
 	var quantity_left: int = set_quantity
 	
 	for i in range(math):
-		create_grid_item(item_name, get_item_data.stack_size, write_cache)
+		item_action_session.create_grid_item(item_name, get_item_data.stack_size, write_cache)
 		quantity_left -= get_item_data.stack_size
 	
 	if quantity_left > 0:
-		create_grid_item(item_name, quantity_left, write_cache)
+		item_action_session.create_grid_item(item_name, quantity_left, write_cache)
 
 
 func create_item_for_resource(item_data: GridItemData, set_quantity: int, write_cache: Dictionary = {}):
@@ -34,11 +34,11 @@ func create_item_for_resource(item_data: GridItemData, set_quantity: int, write_
 	var quantity_left: int = set_quantity
 	
 	for i in range(math):
-		create_grid_item_for_resource(item_data, item_data.stack_size, write_cache)
+		item_action_session.create_grid_item_for_resource(item_data, item_data.stack_size, write_cache)
 		quantity_left -= item_data.stack_size
 	
 	if quantity_left > 0:
-		create_grid_item_for_resource(item_data, quantity_left, write_cache)
+		item_action_session.create_grid_item_for_resource(item_data, quantity_left, write_cache)
 
 
 func create_item_base(data: GridItemData, quantity: int, i_position: Vector2, i_rorated: bool):
@@ -74,11 +74,11 @@ func can_add_inventory(i_size: Vector2i) -> bool:
 	return true
 
 func create_inventory_snapshot():
-	inventory_item_data_tree = create_snapshot()
-	return create_snapshot()
+	inventory_item_data_tree = save_session.create_snapshot()
+	return save_session.create_snapshot()
 	
 func read_inventory_snapshot(inventory_snapshot: Array):
-	read_snapshot(inventory_snapshot)
+	save_session.read_snapshot(inventory_snapshot)
 
 func has_item_name(target_name: String) -> bool:
 	for i: GridTemplateItem in get_children():
@@ -114,14 +114,14 @@ func addition_item(target_name: String, add_quantity: int, write_cache: Dictiona
 	if quantity_left > 0:
 		var full_stacks: int = quantity_left / addition_item_data.stack_size
 		for i in range(full_stacks):
-			create_grid_item(addition_item_data.item_name, addition_item_data.stack_size, write_cache)
+			item_action_session.create_grid_item(addition_item_data.item_name, addition_item_data.stack_size, write_cache)
 			quantity_left -= addition_item_data.stack_size
 		if quantity_left > 0:
-			create_grid_item(addition_item_data.item_name, quantity_left, write_cache)
+			item_action_session.create_grid_item(addition_item_data.item_name, quantity_left, write_cache)
 
 func subtract_item(target_name: String, sub_quantity: int):
 	var subtract_item_data: GridItemData = item_library.get_library_item(target_name)
-	var get_currect_item = find_grid_item(target_name)
+	var get_currect_item = item_action_session.find_grid_item(target_name)
 	var quantity_left: int = sub_quantity
 	if subtract_item_data == null:
 		return
